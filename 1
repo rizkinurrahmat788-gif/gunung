@@ -1,0 +1,42 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+local rs = game:GetService("ReplicatedStorage")
+local remote = rs:WaitForChild("ExtraJoss"):WaitForChild("ClaimBottle")
+
+local function getNearestBottle()
+    local nearest, shortest = nil, math.huge
+
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v.Name == "ClaimBottle" then
+            local pos
+
+            if v:IsA("Part") then
+                pos = v.Position
+            elseif v:IsA("Model") and v.PrimaryPart then
+                pos = v.PrimaryPart.Position
+            end
+
+            if pos then
+                local dist = (hrp.Position - pos).Magnitude
+                if dist < shortest then
+                    shortest = dist
+                    nearest = {obj = v, pos = pos}
+                end
+            end
+        end
+    end
+
+    return nearest
+end
+
+while task.wait(1) do
+    local bottle = getNearestBottle()
+    if bottle then
+        hrp.CFrame = CFrame.new(bottle.pos)
+        task.wait(0.25)
+        remote:FireServer("ExtraJoss", bottle.pos)
+        task.wait(0.6)
+    end
+end
